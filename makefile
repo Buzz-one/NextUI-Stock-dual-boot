@@ -43,7 +43,7 @@ PACKAGE_URL_MAPPINGS := \
 
 ###########################################################
 
-.PHONY: build boot-selector selector-package
+.PHONY: build boot-selector selector-package selector-release
 
 export MAKEFLAGS=--no-print-directory
 
@@ -92,6 +92,14 @@ selector-package: boot-selector
 	cp ./workspace/tg5040/bootselector/uninstall-pak/launch.sh "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Uninstall.pak/launch.sh"
 	chmod 0755 "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Install.pak/launch.sh" "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Uninstall.pak/launch.sh"
 	cp ./workspace/tg5040/bootselector/README.md ./build/stock-nextui-selector/README.md
+
+selector-release: selector-package
+	mkdir -p ./releases
+	(cd ./build/stock-nextui-selector/SDCARD && zip -rq -9 -X ../../../releases/.Stock-NextUI-Selector-tg5040.tmp.zip .tmp_update Tools)
+	zip -j -q -u ./releases/.Stock-NextUI-Selector-tg5040.tmp.zip ./build/stock-nextui-selector/README.md
+	zip -T ./releases/.Stock-NextUI-Selector-tg5040.tmp.zip
+	mv -f ./releases/.Stock-NextUI-Selector-tg5040.tmp.zip ./releases/Stock-NextUI-Selector-tg5040.zip
+	sha256sum ./releases/Stock-NextUI-Selector-tg5040.zip > ./releases/Stock-NextUI-Selector-tg5040.zip.sha256
 
 system:
 	make -f ./workspace/$(PLATFORM)/platform/makefile.copy PLATFORM=$(PLATFORM)

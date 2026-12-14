@@ -95,6 +95,18 @@ See [LICENSE](LICENSE) and [NOTICE](NOTICE) for full details.
 
 ---
 
+## Experimental Stock / NextUI startup selector
+
+An experimental boot-time selector is available for the original TrimUI Brick
+and TrimUI Smart Pro (`tg5040`). Its source, compatibility limits, build steps,
+and install/recovery instructions are documented in the
+[Stock / NextUI selector guide](workspace/tg5040/bootselector/README.md).
+
+The standalone selector ZIP is an add-on for an existing NextUI card; it is not
+a complete NextUI installer.
+
+---
+
 ## Installing
 
 Follow our [installation guide](https://nextui.loveretro.games/usage/#getting-started).
