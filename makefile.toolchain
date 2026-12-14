@@ -1,6 +1,6 @@
 # there is no reason to use this makefile manually
 
-.PHONY: build clean _runtime_check
+.PHONY: build clean _runtime_check boot-selector
 
 ifeq (,$(PLATFORM))
 $(error please specify PLATFORM, eg. make PLATFORM=trimui)
@@ -71,6 +71,10 @@ build: $(INIT_IF_NECESSARY) _runtime_check
 
 build-cores: $(INIT_IF_NECESSARY) _runtime_check
 	$(CONTAINER_RUNTIME) run --rm $(CONTAINER_MOUNT_OPTS) -v $(HOST_WORKSPACE):$(GUEST_WORKSPACE) -e COMPILE_CORES=$(COMPILE_CORES) -e PLATFORM=$(PLATFORM) -e UNION_PLATFORM=$(PLATFORM) $(IMAGE_NAME) /bin/bash -c '. ~/.bashrc && export PLATFORM=$(PLATFORM) UNION_PLATFORM=$(PLATFORM) && cd /root/workspace && make cores'
+	@echo "$(CURRENT_RUNTIME)" > $(RUNTIME_MARKER)
+
+boot-selector: $(INIT_IF_NECESSARY) _runtime_check
+	$(CONTAINER_RUNTIME) run --rm $(CONTAINER_MOUNT_OPTS) -v $(HOST_WORKSPACE):$(GUEST_WORKSPACE) -e PLATFORM=tg5040 -e UNION_PLATFORM=tg5040 $(IMAGE_NAME) /bin/bash -c '. ~/.bashrc && export PLATFORM=tg5040 UNION_PLATFORM=tg5040 && cd /root/workspace/tg5040/bootselector && make'
 	@echo "$(CURRENT_RUNTIME)" > $(RUNTIME_MARKER)
 
 build-core: $(INIT_IF_NECESSARY) _runtime_check

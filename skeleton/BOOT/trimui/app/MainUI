@@ -6,9 +6,16 @@ SDCARD_PATH=/mnt/SDCARD
 cd "$SDCARD_PATH/trimui/app"
 
 # smart pro/brick/smart pro s
-if [ -f /usr/trimui/bin/runtrimui.sh ] && [ ! -f /usr/trimui/bin/runtrimui-original.sh ]; then
-	mv /usr/trimui/bin/runtrimui.sh /usr/trimui/bin/runtrimui-original.sh
-	cp ./runtrimui.sh /usr/trimui/bin/
+if [ -f /usr/trimui/bin/runtrimui.sh ]; then
+	cp -rf .tmp_update "$SDCARD_PATH/"
+	TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
+	if [ "$TRIMUI_MODEL" = "Trimui Brick" ] || [ "$TRIMUI_MODEL" = "Trimui Smart Pro" ]; then
+		if [ -f "$SDCARD_PATH/.tmp_update/install-selector.sh" ]; then
+			sh "$SDCARD_PATH/.tmp_update/install-selector.sh" || echo "Boot selector install failed; preserving existing boot scripts." >&2
+		fi
+	elif [ -f "$SDCARD_PATH/.tmp_update/install-legacy.sh" ]; then
+		sh "$SDCARD_PATH/.tmp_update/install-legacy.sh" || echo "Legacy dispatcher install failed; preserving existing boot scripts." >&2
+	fi
 # smart
 elif [ ! -f /etc/main.original ]; then
 	cp /etc/main /etc/main.original
@@ -16,7 +23,7 @@ elif [ ! -f /etc/main.original ]; then
 fi
 
 # .tmp_update/updater does the actual installation (and later, updating)
-cp -rf .tmp_update $SDCARD_PATH/
+cp -rf .tmp_update "$SDCARD_PATH/"
 rm -rf "$SDCARD_PATH/trimui"
 sync
 $SDCARD_PATH/.tmp_update/updater

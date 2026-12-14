@@ -43,7 +43,7 @@ PACKAGE_URL_MAPPINGS := \
 
 ###########################################################
 
-.PHONY: build
+.PHONY: build boot-selector selector-package
 
 export MAKEFLAGS=--no-print-directory
 
@@ -76,6 +76,23 @@ ifndef CORE
 endif
 	make build-core -f $(TOOLCHAIN_FILE) PLATFORM=$(PLATFORM) COMPILE_CORES=true CORE=$(CORE)
 
+boot-selector:
+	make boot-selector -f makefile.toolchain PLATFORM=tg5040
+
+selector-package: boot-selector
+	mkdir -p ./build/stock-nextui-selector/SDCARD/.tmp_update
+	mkdir -p "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Install.pak"
+	mkdir -p "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Uninstall.pak"
+	cp ./workspace/tg5040/bootselector/build/boot-selector ./build/stock-nextui-selector/SDCARD/.tmp_update/
+	cp ./skeleton/BOOT/trimui/app/runtrimui.sh ./build/stock-nextui-selector/SDCARD/.tmp_update/
+	cp ./skeleton/BOOT/common/install-selector.sh ./build/stock-nextui-selector/SDCARD/.tmp_update/
+	cp ./skeleton/BOOT/common/install-dispatcher.sh ./build/stock-nextui-selector/SDCARD/.tmp_update/
+	cp ./skeleton/BOOT/common/uninstall-selector.sh ./build/stock-nextui-selector/SDCARD/.tmp_update/
+	cp ./workspace/tg5040/bootselector/install-pak/launch.sh "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Install.pak/launch.sh"
+	cp ./workspace/tg5040/bootselector/uninstall-pak/launch.sh "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Uninstall.pak/launch.sh"
+	chmod 0755 "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Install.pak/launch.sh" "./build/stock-nextui-selector/SDCARD/Tools/tg5040/Stock Selector Uninstall.pak/launch.sh"
+	cp ./workspace/tg5040/bootselector/README.md ./build/stock-nextui-selector/README.md
+
 system:
 	make -f ./workspace/$(PLATFORM)/platform/makefile.copy PLATFORM=$(PLATFORM)
 	
@@ -103,6 +120,13 @@ endif
 	cp ./workspace/all/clock/build/$(PLATFORM)/clock.elf ./build/EXTRAS/Tools/$(PLATFORM)/Clock.pak/
 	cp ./workspace/all/minput/build/$(PLATFORM)/minput.elf ./build/EXTRAS/Tools/$(PLATFORM)/Input.pak/
 	cp ./workspace/all/settings/build/$(PLATFORM)/settings.elf ./build/EXTRAS/Tools/$(PLATFORM)/Settings.pak/
+ifeq ($(PLATFORM), tg5040)
+	cp ./workspace/$(PLATFORM)/bootselector/build/boot-selector ./build/BOOT/common/boot-selector
+	cp ./skeleton/BOOT/trimui/app/runtrimui.sh ./build/BOOT/common/runtrimui.sh
+	cp ./skeleton/BOOT/common/runtrimui-legacy.sh ./build/BOOT/common/runtrimui-legacy.sh
+	cp ./skeleton/BOOT/common/install-dispatcher.sh ./build/BOOT/common/install-dispatcher.sh
+	cp ./skeleton/BOOT/common/install-legacy.sh ./build/BOOT/common/install-legacy.sh
+endif
 ifneq (,$(filter $(PLATFORM),tg5040 tg5050 h700))
 	cp ./workspace/all/ledcontrol/build/$(PLATFORM)/ledcontrol.elf ./build/EXTRAS/Tools/$(PLATFORM)/LedControl.pak/
 ifeq ($(PLATFORM), tg5040)
